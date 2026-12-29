@@ -1,0 +1,11 @@
+
+# Dependencies
+node_modules/
+# Private environment variables
+.env
+# Database files
+data/
+*.sqlite
+*.db
+# Logs
+npm-debug.log

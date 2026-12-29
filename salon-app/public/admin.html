@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Bookings · Admin</title>
+    <style>
+      :root {
+        --ink: #1f1a1d;
+        --paper: #f7f4f5;
+        --card: #fff;
+        --muted: #7a6f74;
+        --line: #e9e1e5;
+        --rose: #c2185b;
+        --ok: #15803d;
+        --warn: #b45309;
+        --bad: #b91c1c;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          "Noto Sans Ethiopic",
+          sans-serif;
+      }
+      header {
+        background: var(--ink);
+        color: #fff;
+        padding: 16px 22px;
+
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      header h1 {
+        font-size: 1.1rem;
+        margin: 0;
+      }
+      main {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 22px;
+      }
+      .bar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: end;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px;
+      }
+      label {
+        display: block;
+        font-size: 0.8rem;
+        color: var(--muted);
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      input {
+        min-height: 42px;
+        padding: 8px 12px;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        font: inherit;
+        background: #fff;
+      }
+      button {
+        min-height: 42px;
+        padding: 0 16px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--rose);
+        color: #fff;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      button.ghost {
+        background: #fff;
+        color: var(--ink);
+        border: 1.5px solid var(--line);
+      }
+      button.ok {
+        background: var(--ok);
+      }
+      button.bad {
+        background: var(--bad);
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin: 16px 0;
+      }
+      .stat {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px;
+      }
+      .stat b {
+        font-size: 1.4rem;
+        display: block;
+      }
+      .stat small {
+        color: var(--muted);
+      }
+      .table-wrap {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.92rem;
+        min-width: 820px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: middle;
+      }
+      th {
+        font-size: 0.78rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        background: #faf7f8;
+      }
+      .pill {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
+      .pending {
+        background: #fef3c7;
+        color: var(--warn);
+      }
+      .confirmed {
+        background: #dcfce7;
+        color: var(--ok);
+      }
+      .cancelled {
+        background: #fee2e2;
+        color: var(--bad);
+      }
+      .actions {
+        display: flex;
+        gap: 6px;
+      }
+      .actions button {
+        min-height: 34px;
+        padding: 0 12px;
+        font-size: 0.82rem;
+      }
+      .msg {
+        padding: 14px;
+        color: var(--muted);
+        text-align: center;
+      }
+      .err {
+        color: var(--bad);
+        margin: 10px 0;
+        font-weight: 600;
+      }
+      @media (max-width: 700px) {
+        .stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Bookings · Admin</h1>
+      <div style="display: flex; gap: 10px; align-items: center">
+        <input
+          id="token"
+          type="password"
+          placeholder="Admin token"
+          autocomplete="off"
+          style="min-width: 220px"
+        />
+        <button id="loginBtn" type="button">Open</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="bar">
+        <div><label for="date">Day</label><input type="date" id="date" /></div>
+        <button id="reloadBtn" class="ghost" type="button">Refresh</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b id="sTotal">0</b><small>Bookings</small></div>
+        <div class="stat">
+          <b id="sPending">0</b><small>Waiting for confirmation</small>
+        </div>
+        <div class="stat"><b id="sConfirmed">0</b><small>Confirmed</small></div>
+        <div class="stat"><b id="sCancelled">0</b><small>Cancelled</small></div>
+      </div>
+
+      <div class="err" id="err" role="alert"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Client</th>
+              <th>Phone</th>
+              <th>Service</th>
+              <th>Stylist</th>
+              <th>Price</th>
+              <th>Ref</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="rows">
+            <tr>
+              <td colspan="9" class="msg">
+                Enter the admin token and press Open.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <script>
+      const SLOT_LABEL = {
+        morning: "Morning 9:00–12:00",
+        afternoon: "Afternoon 12:00–16:00",
+        evening: "Evening 16:00–19:00",
+      };
+      const SERVICE_LABEL = {
+        cut: "Haircut & Styling",
+        color: "Full Colour",
+        bal: "Balayage",
+        braid: "Box Braids",
+        cornrow: "Cornrows",
+        treat: "Deep Treatment",
+        keratin: "Keratin Smoothing",
+        shave: "Beard & Shave",
+      };
+      const $ = (id) => document.getElementById(id);
+      let token = "";
+
+      function todayISO() {
+        return new Date().toLocaleDateString("en-CA", {
+          timeZone: "Africa/Addis_Ababa",
+        });
+      }
+
+      function setError(text) {
+        $("err").textContent = text || "";
+      }
+
+      async function api(path, options = {}) {
+        const res = await fetch(path, {
+          ...options,
+          headers: {
+            "Content-Type": "application/json",
+            "x-admin-token": token,
+            ...(options.headers || {}),
+          },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok)
+          throw new Error(
+            data.error && data.error.message
+              ? data.error.message
+              : "Request failed.",
+          );
+        return data;
+      }
+
+      function cell(text) {
+        const td = document.createElement("td");
+        td.textContent = text;
+        return td;
+      }
+
+      function renderRows(items) {
+        const body = $("rows");
+        body.innerHTML = "";
+        if (items.length === 0) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 9;
+          td.className = "msg";
+          td.textContent = "No bookings for this day.";
+          tr.appendChild(td);
+          body.appendChild(tr);
+          return;
+        }
+        items.forEach((b) => {
+          const tr = document.createElement("tr");
+          tr.append(
+            cell(SLOT_LABEL[b.slot] || b.slot),
+            cell(b.name),
+            cell(b.phone),
+            cell(SERVICE_LABEL[b.service_id] || b.service_id),
+            cell(b.stylist || "Any available"),
+            cell(b.price ? b.price.toLocaleString("en-US") + " ETB" : "—"),
+            cell(b.ref),
+          );
+
+          const st = document.createElement("td");
+          const pill = document.createElement("span");
+          pill.className = "pill " + b.status;
+          pill.textContent = b.status;
+          st.appendChild(pill);
+
+          const act = document.createElement("td");
+          const wrap = document.createElement("div");
+          wrap.className = "actions";
+          if (b.status !== "confirmed")
+            wrap.appendChild(actionBtn("Confirm", "ok", b.ref, "confirmed"));
+          if (b.status !== "cancelled")
+            wrap.appendChild(actionBtn("Cancel", "bad", b.ref, "cancelled"));
+          if (b.status !== "pending")
+            wrap.appendChild(actionBtn("Reopen", "ghost", b.ref, "pending"));
+          act.appendChild(wrap);
+
+          tr.append(st, act);
+          body.appendChild(tr);
+        });
+      }
+
+      function actionBtn(label, kind, ref, status) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = kind;
+        b.textContent = label;
+        b.addEventListener("click", () => setStatus(ref, status));
+        return b;
+      }
+
+      function renderStats(items) {
+        $("sTotal").textContent = items.length;
+        $("sPending").textContent = items.filter(
+          (i) => i.status === "pending",
+        ).length;
+        $("sConfirmed").textContent = items.filter(
+          (i) => i.status === "confirmed",
+        ).length;
+        $("sCancelled").textContent = items.filter(
+          (i) => i.status === "cancelled",
+        ).length;
+      }
+
+      async function load() {
+        setError("");
+        if (!token) {
+          setError("Enter the admin token first.");
+          return;
+        }
+        try {
+          const data = await api(
+            "/api/admin/appointments?date=" +
+              encodeURIComponent($("date").value),
+          );
+          renderRows(data.items);
+          renderStats(data.items);
+        } catch (e) {
+          setError(e.message);
+        }
+      }
+
+      async function setStatus(ref, status) {
+        setError("");
+        try {
+          await api("/api/admin/appointments/" + encodeURIComponent(ref), {
+            method: "PATCH",
+            body: JSON.stringify({ status }),
+          });
+          await load();
+        } catch (e) {
+          setError(e.message);
+        }
+      }
+
+      $("loginBtn").addEventListener("click", () => {
+        token = $("token").value.trim();
+        load();
+      });
+      $("reloadBtn").addEventListener("click", load);
+      $("date").addEventListener("change", load);
+      $("date").value = todayISO();
+    </script>
+  </body>
+</html>
